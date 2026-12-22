@@ -12,3 +12,10 @@
 4. Log in at `/admin/login`, then set the price, helpline and Instagram username.
 
 Not yet built: payments, reports, removing single photos, mobile OTP, show/hide controls.
+
+## Phase 3: Razorpay
+1. Run `supabase/003_payments.sql` once.
+2. Razorpay Dashboard (Test Mode first) > Settings > API Keys: generate keys. Put the key id and secret in Vercel as RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.
+3. Supabase > Project Settings > API: copy the service_role key into Vercel as SUPABASE_SERVICE_ROLE_KEY (server only).
+4. Razorpay > Webhooks > add `https://<your-site>/api/pay/webhook`, tick `payment.captured` and `order.paid`, set a secret, and put it in Vercel as RAZORPAY_WEBHOOK_SECRET.
+5. Redeploy. Test with Razorpay test cards, then switch to Live keys and update all four variables and the webhook.

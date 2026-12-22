@@ -6,11 +6,12 @@ import { Badge, db, Field, useSettings } from '@/lib/core';
 const STATUSES = ['pending', 'verified', 'rejected', 'suspended'];
 export default function Admin() {
   const router = useRouter(), settings = useSettings();
-  const [ok, setOk] = useState(false), [rows, setRows] = useState<any[]>([]), [status, setStatus] = useState('pending'), [search, setSearch] = useState(''), [msg, setMsg] = useState('');
+  const [pays, setPays] = useState<any[]>([]), [ok, setOk] = useState(false), [rows, setRows] = useState<any[]>([]), [status, setStatus] = useState('pending'), [search, setSearch] = useState(''), [msg, setMsg] = useState('');
   useEffect(() => { db.rpc('is_admin').then(r => r.data ? setOk(true) : router.replace('/admin/login')); }, [router]);
   const load = useCallback(async () => {
     const { data, error } = await db.from('profiles').select('*, private_contacts(mobile)').order('created_at', { ascending: false }).limit(1000);
     if (error) setMsg(error.message); else setRows(data);
+    const p = await db.from('payments').select('amount').eq('payment_status', 'paid'); setPays(p.data ?? []);
   }, []);
   useEffect(() => { if (ok) load(); }, [ok, load]);
   if (!ok) return <p>Checking access…</p>;
@@ -27,6 +28,7 @@ export default function Admin() {
     if (data) location.assign(data.signedUrl);
   }
   return <div className="space-y-6"><h1>Admin dashboard</h1>
+    <p>Contact purchases {pays.length}, revenue ₹{pays.reduce((t, p) => t + p.amount, 0)}</p>
     <p>Total {rows.length}, male {rows.filter(p => p.gender === 'Male').length}, female {rows.filter(p => p.gender === 'Female').length}, {STATUSES.map(s => `${s} ${rows.filter(p => p.verification_status === s).length}`).join(', ')}</p>
     {settings && <form className="panel grid gap-3 md:grid-cols-4" onSubmit={async e => {
       e.preventDefault(); const f = new FormData(e.currentTarget);
