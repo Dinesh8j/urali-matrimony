@@ -5,6 +5,10 @@
 4. `npm install && npm run dev`
 5. Vercel: import the repository, add the same two variables, deploy.
 
-Verify a member (until the Phase 2 admin dashboard): change `verification_status` to `verified` in the Supabase table editor.
+## Phase 2
+1. Run `supabase/002_admin.sql` once in the SQL Editor.
+2. Supabase > Authentication > Users > Add user (auto-confirm) to create the admin account.
+3. In the SQL Editor: `insert into admins select id from auth.users where email = 'YOUR_ADMIN_EMAIL';`
+4. Log in at `/admin/login`, then set the price, helpline and Instagram username.
 
-Not yet built: mobile OTP, show/hide controls for personal fields, home page profile previews, About/Contact pages, app-level rate limiting (Supabase Auth has its own limits), admin, payments.
+Not yet built: payments, reports, removing single photos, mobile OTP, show/hide controls.

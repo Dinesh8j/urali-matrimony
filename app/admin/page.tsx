@@ -1,0 +1,51 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { Badge, db, Field, useSettings } from '@/lib/core';
+const STATUSES = ['pending', 'verified', 'rejected', 'suspended'];
+export default function Admin() {
+  const router = useRouter(), settings = useSettings();
+  const [ok, setOk] = useState(false), [rows, setRows] = useState<any[]>([]), [status, setStatus] = useState('pending'), [search, setSearch] = useState(''), [msg, setMsg] = useState('');
+  useEffect(() => { db.rpc('is_admin').then(r => r.data ? setOk(true) : router.replace('/admin/login')); }, [router]);
+  const load = useCallback(async () => {
+    const { data, error } = await db.from('profiles').select('*, private_contacts(mobile)').order('created_at', { ascending: false }).limit(1000);
+    if (error) setMsg(error.message); else setRows(data);
+  }, []);
+  useEffect(() => { if (ok) load(); }, [ok, load]);
+  if (!ok) return <p>Checking access…</p>;
+  const mobile = (p: any): string => [p.private_contacts].flat()[0]?.mobile ?? '';
+  const q = search.toLowerCase();
+  const shown = rows.filter(p => q ? p.full_name.toLowerCase().includes(q) || mobile(p).includes(q) : p.verification_status === status);
+  async function act(p: any, action: string) {
+    if (action === 'delete' && !confirm(`Delete ${p.full_name} permanently?`)) return;
+    const { error } = await db.rpc('admin_action', { target: p.id, act: action });
+    setMsg(error?.message ?? 'Updated.'); load();
+  }
+  async function view(path: string) {
+    const { data } = await db.storage.from('photos').createSignedUrl(path, 300);
+    if (data) location.assign(data.signedUrl);
+  }
+  return <div className="space-y-6"><h1>Admin dashboard</h1>
+    <p>Total {rows.length}, male {rows.filter(p => p.gender === 'Male').length}, female {rows.filter(p => p.gender === 'Female').length}, {STATUSES.map(s => `${s} ${rows.filter(p => p.verification_status === s).length}`).join(', ')}</p>
+    {settings && <form className="panel grid gap-3 md:grid-cols-4" onSubmit={async e => {
+      e.preventDefault(); const f = new FormData(e.currentTarget);
+      const { error } = await db.from('settings').update({ contact_price: Number(f.get('price')), helpline: String(f.get('helpline')).trim(), instagram: String(f.get('instagram')).trim().replace('@', '') }).eq('id', 1);
+      setMsg(error?.message ?? 'Settings saved. Reload to see the footer change.');
+    }}>
+      <Field label="Contact price (₹)" name="price" type="number" min={1} max={10000} required defaultValue={settings.contact_price} />
+      <Field label="Helpline number" name="helpline" pattern="[0-9+ ]{0,20}" defaultValue={settings.helpline} />
+      <Field label="Instagram username" name="instagram" defaultValue={settings.instagram} />
+      <button className="btn self-end">Save settings</button>
+    </form>}
+    <p role="status">{msg}</p>
+    <div className="flex flex-wrap gap-2">{STATUSES.map(s => <button key={s} className={`btn ${s === status ? 'btn-gold' : ''}`} onClick={() => { setStatus(s); setSearch(''); }}>{s}</button>)}
+      <input className="input max-w-xs" placeholder="Search name or mobile" value={search} onChange={e => setSearch(e.target.value)} /></div>
+    {!shown.length && <p>No profiles here.</p>}
+    {shown.map(p => <div key={p.id} className="panel flex flex-wrap items-center gap-3">
+      <div className="mr-auto"><Link className="font-semibold underline" href={`/profile/${p.id}`}>{p.full_name}</Link> <Badge s={p.verification_status} /><p className="text-sm">{p.gender}, {p.district}, {mobile(p)}</p></div>
+      {p.photo_path && <button className="underline" onClick={() => view(p.photo_path)}>Photo</button>}
+      {[['verified', 'Approve'], ['rejected', 'Reject'], ['suspended', 'Suspend'], ['delete', 'Delete']].filter(([a]) => a !== p.verification_status).map(([a, l]) => <button key={a} className="underline" onClick={() => act(p, a)}>{l}</button>)}
+    </div>)}
+  </div>;
+}

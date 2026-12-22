@@ -32,3 +32,10 @@ export function Photo({ path, name }: { path?: string; name: string }) {
   return url ? <img src={url} alt={name} className="aspect-[4/5] w-full rounded-t-full object-cover" />
     : <div className="grid aspect-[4/5] w-full place-items-center rounded-t-full bg-[#efe3cc] text-5xl text-maroon">{name[0]}</div>;
 }
+
+export type Settings = { contact_price: number; helpline: string; instagram: string };
+export function useSettings() {
+  const [s, setS] = useState<Settings>();
+  useEffect(() => { db.from('settings').select('contact_price,helpline,instagram').single().then(r => setS(r.data ?? undefined)); }, []);
+  return s;
+}
