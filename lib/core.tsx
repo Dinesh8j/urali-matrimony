@@ -39,3 +39,12 @@ export function useSettings() {
   useEffect(() => { db.from('settings').select('contact_price,helpline,instagram').single().then(r => setS(r.data ?? undefined)); }, []);
   return s;
 }
+
+export const priceText = (n?: number) => n === undefined ? '…' : n === 0 ? 'Free' : `₹${n}`;
+export function Gallery({ paths, name }: { paths: string[]; name: string }) {
+  const [urls, setUrls] = useState<string[]>([]), [i, setI] = useState(0), key = paths.join('|');
+  useEffect(() => { if (paths.length) db.storage.from('photos').createSignedUrls(paths, 3600).then(r => setUrls((r.data ?? []).map(x => x.signedUrl).filter(Boolean) as string[])); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!paths.length || !urls.length) return <Photo name={name} />;
+  return <div className="space-y-2"><img src={urls[i] ?? urls[0]} alt={name} className="aspect-[4/5] w-full rounded-t-full object-cover" />
+    {urls.length > 1 && <div className="flex justify-center gap-2">{urls.map((u, n) => <button key={u} onClick={() => setI(n)} aria-label={`Photo ${n + 1}`}><img src={u} alt="" className={`h-14 w-14 rounded object-cover ${n === i ? 'ring-2 ring-gold' : 'opacity-70'}`} /></button>)}</div>}</div>;
+}

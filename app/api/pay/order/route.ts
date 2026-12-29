@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   if (!me.data || !target.data || !live.includes(me.data.verification_status) || !live.includes(target.data.verification_status) || me.data.gender === target.data.gender) return json({ error: 'This contact is not available.' }, 403);
   if (unlock.data) return json({ unlocked: true });
   const rupees = price.data!.contact_price;
+  if (rupees === 0) return json({ unlocked: true });
   const res = await rzp('/orders', { method: 'POST', body: JSON.stringify({ amount: rupees * 100, currency: 'INR', receipt: crypto.randomUUID().replace(/-/g, '').slice(0, 30), notes: { user_id: user.id, profile_id: profileId } }) });
   if (!res.ok) return json({ error: 'Payment service is unavailable. Try again.' }, 502);
   const order = await res.json();

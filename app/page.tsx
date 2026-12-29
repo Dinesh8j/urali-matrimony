@@ -14,6 +14,6 @@ export default function Home() {
     </section>
     <section><h2>How it works</h2><ol className="mt-3 grid list-inside list-decimal gap-3 md:grid-cols-3">
       <li className="panel">Register and add your photo and details.</li><li className="panel">Our admin checks your profile and adds a Verified badge.</li><li className="panel">Browse matches for free.</li></ol></section>
-    <section className="panel text-center"><h2>Affordable contact access</h2><p>Browsing is free. {s ? `Viewing a member’s mobile number will cost ₹${s.contact_price}, once per profile.` : ''} Payments are opening soon.</p></section>
+    <section className="panel text-center"><h2>Affordable contact access</h2><p>Browsing is free. {s ? (s.contact_price === 0 ? 'Viewing contact numbers is free right now.' : `Viewing a member’s mobile number costs ₹${s.contact_price}, once per profile.`) : ''}</p></section>
   </div>;
 }

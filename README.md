@@ -25,3 +25,6 @@ Not yet built: payments, reports, removing single photos, mobile OTP, show/hide 
 2. Add environment variables (all six from `.env.example`).
 3. If the build fails on "secrets scanning", add `SECRETS_SCAN_OMIT_KEYS=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY` (these two are public by design). Never omit the service role or Razorpay keys.
 4. After deploy: set Supabase Site URL and redirect URLs (`<site>/reset`, `<site>/**`) to the Netlify address, and update the Razorpay webhook URL.
+
+## Update 4
+Run `supabase/004_photos_free.sql` once. Up to 3 photos per profile. Contact price 0 (set in the admin page) makes contact numbers free to view for logged-in members of the opposite gender.

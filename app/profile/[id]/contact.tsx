@@ -1,9 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { db, useSettings } from '@/lib/core';
+import { db, priceText, useSettings } from '@/lib/core';
 export default function Contact({ profileId }: { profileId: string }) {
-  const s = useSettings(); const [mobile, setMobile] = useState<string>(), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
-  const refresh = useCallback(async () => { const r = await db.from('private_contacts').select('mobile').eq('user_id', profileId).maybeSingle(); setMobile(r.data?.mobile); }, [profileId]);
+  const s = useSettings(); const [mobile, setMobile] = useState<string>(), [loaded, setLoaded] = useState(false), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
+  const refresh = useCallback(async () => { const r = await db.from('private_contacts').select('mobile').eq('user_id', profileId).maybeSingle(); setMobile(r.data?.mobile); setLoaded(true); }, [profileId]);
   useEffect(() => { refresh(); }, [refresh]);
   async function post(url: string, body: object) {
     try {
@@ -32,7 +32,8 @@ export default function Contact({ profileId }: { profileId: string }) {
     }).open();
   }
   if (mobile) return <a className="btn block !bg-green-800 text-xl tracking-wide" href={`tel:${mobile}`}>📞 {mobile}</a>;
+  if (s?.contact_price === 0) return <p>{loaded ? 'Contact number is not available for this profile.' : 'Loading contact…'}</p>;
   return <div className="space-y-2"><p className="text-2xl tracking-widest">••••••••••</p>
-    <button className="btn btn-gold w-full !py-3 text-lg" disabled={busy || !s} onClick={pay}>{busy ? 'Please wait…' : `🔒 View contact – ₹${s?.contact_price ?? '…'}`}</button>
+    <button className="btn btn-gold w-full !py-3 text-lg" disabled={busy || !s} onClick={pay}>{busy ? 'Please wait…' : `🔒 View contact – ${priceText(s?.contact_price)}`}</button>
     <p className="text-sm">One-time payment. Unlocked permanently for your account.</p><p role="alert" className="text-red-800">{msg}</p></div>;
 }
