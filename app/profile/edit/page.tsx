@@ -22,7 +22,7 @@ export default function Edit() {
     setMsg(error?.message ?? 'Profile saved.');
   }
   if (!p) return <p>Loading your profile…</p>;
-  return <form onSubmit={submit} className="mx-auto max-w-xl space-y-3"><h1>Edit profile</h1>
+  return <form onSubmit={submit} className="panel mx-auto max-w-xl space-y-3"><h1>Edit profile</h1>
     <p className="text-sm">Members of the opposite gender can see everything here.</p>
     <label className="block text-sm">Photo (JPG, PNG or WebP, up to 2 MB)<input className="input" type="file" name="photo" accept="image/jpeg,image/png,image/webp" /></label>
     {TEXT.map(([k, l]) => <Field key={k} name={k} label={l} defaultValue={p[k] ?? ''} required={k === 'full_name'} />)}

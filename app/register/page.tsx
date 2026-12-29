@@ -24,7 +24,7 @@ export default function Register() {
     else if (data.user?.identities?.length === 0) setMsg('This email is already registered. Please log in.');
     else setMsg(data.session ? 'Registered. Open your dashboard to complete your profile.' + photoNote : 'Check your email to confirm your account, then log in.' + photoNote);
   }
-  return <form onSubmit={submit} className="mx-auto max-w-md space-y-3"><h1>Register free</h1>
+  return <form onSubmit={submit} className="panel mx-auto max-w-md space-y-3"><h1>Register free</h1>
     <Field label="Full name" name="full_name" required minLength={2} />
     <label className="block text-sm font-medium">Registering as
       <select name="gender" className="input" required value={gender} onChange={e => setGender(e.target.value)}><option value="">Select</option><option value="Female">Bride</option><option value="Male">Groom</option></select></label>

@@ -10,3 +10,11 @@ h1 { font-size: 2rem; font-weight: 700; } h2 { font-size: 1.3rem; }
 .panel { background: #fff; border: 1px solid #e6d7b4; border-radius: 10px; padding: 1.25rem; }
 article { background: #fff; border: 1px solid #e6d7b4; border-radius: 999px 999px 10px 10px; padding: .5rem .5rem 1rem; text-align: center; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+body { background: linear-gradient(#fbf6ea, #f5ecd6) fixed; min-height: 100vh; }
+.btn { transition: transform .15s, box-shadow .15s; box-shadow: 0 1px 2px #0003; text-align: center; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px #6e163040; }
+.input:focus { outline: 2px solid var(--color-gold); border-color: var(--color-gold); }
+article { transition: box-shadow .2s, transform .2s; }
+article:hover { box-shadow: 0 8px 20px #6e163026; transform: translateY(-2px); }
+h1::after { content: ""; display: block; width: 3.5rem; height: 3px; margin-top: .4rem; background: var(--color-gold); }
+.text-center h1::after, .text-center h2::after { margin-inline: auto; }

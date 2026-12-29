@@ -10,7 +10,7 @@ export default function Login() {
     const { error } = await db.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('password')) });
     if (error) setMsg(error.message); else router.push('/dashboard');
   }
-  return <form onSubmit={submit} className="mx-auto max-w-md space-y-3"><h1>Log in</h1>
+  return <form onSubmit={submit} className="panel mx-auto max-w-md space-y-3"><h1>Log in</h1>
     <Field label="Email" name="email" type="email" required /><Field label="Password" name="password" type="password" required />
     <button className="btn">Log in</button><p role="alert">{msg}</p><Link href="/forgot" className="underline">Forgot password?</Link>
   </form>;

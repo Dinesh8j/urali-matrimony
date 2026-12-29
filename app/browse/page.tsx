@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { age, Badge, db, DISTRICTS, Field, MARITAL, Photo, useUser } from '@/lib/core';
+import { age, Badge, db, DISTRICTS, Field, MARITAL, Photo, useSettings, useUser } from '@/lib/core';
 const SIZE = 12;
 const dobFor = (years: number) => { const d = new Date(); d.setFullYear(d.getFullYear() - years); return d.toISOString().slice(0, 10); };
 export default function Browse() {
-  const id = useUser(); const [rows, setRows] = useState<any[]>([]), [f, setF] = useState<Record<string, string>>({}), [more, setMore] = useState(false), [msg, setMsg] = useState('Loading…');
+  const id = useUser(), settings = useSettings(); const [rows, setRows] = useState<any[]>([]), [f, setF] = useState<Record<string, string>>({}), [more, setMore] = useState(false), [msg, setMsg] = useState('Loading…');
   const load = useCallback(async (from: number) => {
     let q = db.from('profiles').select('*').neq('id', id!).order('created_at', { ascending: false }).order('id').range(from, from + SIZE - 1);
     if (f.min) q = q.lte('date_of_birth', dobFor(+f.min));
@@ -33,7 +33,7 @@ export default function Browse() {
     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{rows.map(p => <article key={p.id} className="space-y-1">
       <Photo path={p.photo_path} name={p.full_name} /><h2>{p.full_name}, {age(p.date_of_birth)}</h2>
       <p className="text-sm">{[p.height && `${p.height} cm`, p.education, p.occupation, p.district].filter(Boolean).join(', ')}</p>
-      <Badge s={p.verification_status} /><br /><Link href={`/profile/${p.id}`} className="font-semibold underline">View profile</Link>
+      <Badge s={p.verification_status} /><div className="mt-2 grid gap-2 px-2"><Link href={`/profile/${p.id}`} className="btn text-sm">View profile</Link><Link href={`/profile/${p.id}#contact`} className="btn btn-gold text-sm">View contact{settings ? ` – ₹${settings.contact_price}` : ''}</Link></div>
     </article>)}</div>
     {more && <button className="btn" onClick={() => load(rows.length)}>Load more</button>}
   </div>;
